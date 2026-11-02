@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services · Carl Checrallah</title>
+  <meta name="description" content="Motion design, art direction, brand systems and brand tools by Carl Checrallah. Packages, method and how to start a project.">
+  <meta name="theme-color" content="#050607">
+  <link rel="icon" type="image/png" href="assets/images/FAVICON.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site/site.css?v=8">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <style>
+    .page-top { padding-top: clamp(120px, 16vw, 200px); }
+    .svc-hero { display: grid; gap: clamp(20px, 2.6vw, 32px); margin-bottom: clamp(56px, 8vw, 110px); }
+    .svc-hook { font-family: var(--f-serif); font-style: italic; font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; max-width: 22ch; text-wrap: balance; }
+    .svc-for { font-family: var(--f-mono); font-size: .82rem; color: var(--ink-dim); }
+
+    .svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+    @media (max-width: 860px) { .svc-grid { grid-template-columns: 1fr; } }
+    .svc { display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 2.8vw, 40px); }
+    .svc h3 { font-size: clamp(2rem, 3.4vw, 3rem); }
+    .svc p { color: var(--ink); max-width: 52ch; }
+    .svc .proof { margin-top: auto; padding-top: 8px; font-family: var(--f-mono); font-size: .8rem; color: var(--ink-dim); }
+    .svc .proof a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); transition: border-color .3s; }
+    .svc .proof a:hover { border-bottom-color: var(--ink); }
+
+    .block { margin-top: clamp(80px, 11vw, 150px); }
+    .block .section-head { margin-bottom: clamp(24px, 3.4vw, 44px); }
+
+    .packs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+    @media (max-width: 760px) { .packs { grid-template-columns: 1fr; } }
+    .pack { padding: clamp(26px, 3vw, 44px); display: grid; gap: 14px; }
+    .pack h3 { font-size: clamp(2.2rem, 4vw, 3.4rem); font-style: italic; }
+    .pack p { font-family: var(--f-mono); font-size: .86rem; color: var(--ink-dim); }
+
+    .also { list-style: none; padding: clamp(8px, 1.6vw, 20px) clamp(14px, 2vw, 28px); }
+    .also li { display: grid; grid-template-columns: 44px 1fr; align-items: baseline; gap: 14px; padding: 16px 4px; border-bottom: 1px solid var(--hair); }
+    .also li:last-child { border-bottom: 0; }
+    .also .plate { font-size: .78rem; }
+    .also span.t { font-family: var(--f-serif); font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.1; }
+
+    .method { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); counter-reset: m; }
+    @media (max-width: 860px) { .method { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .method li { counter-increment: m; padding: clamp(22px, 2.4vw, 32px); display: grid; gap: 18px; }
+    .method li::before { content: counter(m, decimal-leading-zero); font-family: var(--f-mono); font-size: .8rem; color: var(--ink-dim); }
+    .method span { font-family: var(--f-serif); font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1; }
+
+    .cta { padding: clamp(30px, 4.4vw, 64px); display: grid; gap: 26px; justify-items: start; }
+    .cta p { font-family: var(--f-serif); font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.12; letter-spacing: -0.015em; max-width: 26ch; text-wrap: balance; }
+    .cta .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <script src="assets/site/opener.js?v=3"></script>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-strip">
+      <a class="id" href="intro.html">
+        <img src="assets/images/header-portrait.jpg" alt="">
+        <span><span class="id-name">Carl Checrallah</span><span class="id-role" data-i18n="role">Motion Designer – Art Director</span></span>
+      </a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menu" data-i18n-aria="menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+      </button>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="intro.html" data-i18n="nav-home">Home</a>
+        <a href="projects.html" data-i18n="nav-work">Work</a>
+        <a href="services.html" aria-current="page" data-i18n="nav-services">Services</a>
+        <a href="lab.html" data-i18n="nav-tools">Tools</a>
+        <a href="cheux.html" data-i18n="nav-music">Music</a>
+        <a href="contact.html" data-i18n="nav-contact">Contact</a>
+        <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-top">
+    <div class="wrap">
+
+      <section class="svc-hero">
+        <h1 class="stencil xl spray" data-i18n="svc-title">Services</h1>
+        <p class="svc-hook" data-i18n="svc-hook">I bring movement and coherence to brands, from idea to screen.</p>
+        <p class="svc-for" data-i18n="svc-for">For startups, agencies, institutions and cultural brands.</p>
+      </section>
+
+      <div class="svc-grid">
+        <article class="case svc">
+          <span class="plate">01</span>
+          <h3 class="stencil" data-i18n="svc-motion-t">Motion design</h3>
+          <p data-i18n="svc-motion">Logo animations, explainer videos, social media content, animated interfaces. Images that grab attention and get your message across in a few seconds.</p>
+          <p class="proof"><span data-i18n="svc-see">See:</span> <a href="projects.html#avenov">AVENOV</a> · <a href="projects.html#melon-heads">Melon Heads</a></p>
+        </article>
+        <article class="case svc">
+          <span class="plate">02</span>
+          <h3 class="stencil" data-i18n="svc-ad-t">Art direction</h3>
+          <p data-i18n="svc-ad">A clear visual vision for your campaigns, launches and content, and creative direction from concept to delivery.</p>
+          <p class="proof"><span data-i18n="svc-see">See:</span> <a href="projects.html#namanariii">NAMANARIII</a> · <a href="projects.html#reel">Portfolio 2025</a></p>
+        </article>
+        <article class="case svc">
+          <span class="plate">03</span>
+          <h3 class="stencil" data-i18n="svc-sys-t">Brand systems</h3>
+          <p data-i18n="svc-sys">Identity, typography, colour, iconography and motion rules. A coherent visual language across all your channels.</p>
+          <p class="proof"><span data-i18n="svc-see">See:</span> <a href="projects.html#chunkys">Chunkys</a> · <a href="projects.html#zaqa">Zaqa</a></p>
+        </article>
+        <article class="case svc">
+          <span class="plate">04</span>
+          <h3 class="stencil" data-i18n="svc-tools-t">Brand tools</h3>
+          <p data-i18n="svc-tools">Animated templates (After Effects, Figma, Canva, Premiere), component libraries and guidelines. Your teams produce on their own without betraying the brand.</p>
+          <p class="proof"><span data-i18n="svc-see">See:</span> <a href="lab.html" data-i18n="svc-tools-proof">the tools I build</a></p>
+        </article>
+      </div>
+
+      <section class="block" aria-labelledby="packs-title">
+        <div class="section-head">
+          <h2 class="stencil lg spray" id="packs-title" data-i18n="svc-packs">Packages</h2>
+        </div>
+        <div class="packs">
+          <div class="case pack">
+            <h3 class="stencil" data-i18n="svc-kit-t">Launch kit</h3>
+            <p data-i18n="svc-kit">Identity, animated logo, social templates.</p>
+          </div>
+          <div class="case pack">
+            <h3 class="stencil" data-i18n="svc-move-t">Brand in motion</h3>
+            <p data-i18n="svc-move">Motion rules and an animation library.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="also-title">
+        <div class="section-head">
+          <h2 class="stencil lg spray" id="also-title" data-i18n="svc-also">Also</h2>
+        </div>
+        <ul class="case also">
+          <li><span class="plate">05</span><span class="t" data-i18n="svc-x1">Sonic identity / sound design (in partnership)</span></li>
+          <li><span class="plate">06</span><span class="t" data-i18n="svc-x2">Motion UI / micro-interactions</span></li>
+          <li><span class="plate">07</span><span class="t" data-i18n="svc-x3">Social media content (packs, format variations)</span></li>
+          <li><span class="plate">08</span><span class="t" data-i18n="svc-x4">Video and broadcast packaging (titles, transitions, lower thirds)</span></li>
+          <li><span class="plate">09</span><span class="t" data-i18n="svc-x5">3D / 3D motion</span></li>
+          <li><span class="plate">10</span><span class="t" data-i18n="svc-x6">AI-assisted content creation (pipelines, direction of generated visuals)</span></li>
+          <li><span class="plate">11</span><span class="t" data-i18n="svc-x7">Workshops and training (motion, using brand templates)</span></li>
+          <li><span class="plate">12</span><span class="t" data-i18n="svc-x8">Brand audit / redesign</span></li>
+        </ul>
+      </section>
+
+      <section class="block" aria-labelledby="method-title">
+        <div class="section-head">
+          <h2 class="stencil lg spray" id="method-title" data-i18n="svc-method">Method</h2>
+        </div>
+        <ol class="method">
+          <li class="case"><span data-i18n="svc-m1">Brief</span></li>
+          <li class="case"><span data-i18n="svc-m2">Concept</span></li>
+          <li class="case"><span data-i18n="svc-m3">Production</span></li>
+          <li class="case"><span data-i18n="svc-m4">Delivery of the tools</span></li>
+        </ol>
+      </section>
+
+      <section class="block">
+        <div class="case cta">
+          <p data-i18n="svc-cta">Got a project in mind? Tell me more: your goals, your deadlines, and where your brand stands today. I reply within 48 hours.</p>
+          <div class="row">
+            <a class="tape fluoro" href="mailto:carlchekralla@gmail.com"><span data-i18n="write-me">Write to me</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+            <a class="tape" href="contact.html"><span data-i18n="nav-contact">Contact</span></a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="ship">
+    <div class="ship-label">
+      <div>
+        <p class="ship-to" data-i18n="ship-to">Get in touch</p>
+        <p class="ship-big"><a href="mailto:carlchekralla@gmail.com" data-i18n="ship-cta">Let's make something</a></p>
+      </div>
+      <div>
+        <p class="ship-to" data-i18n="ship-contact">Contact</p>
+        <ul class="ship-lines">
+          <li><a href="mailto:carlchekralla@gmail.com">carlchekralla@gmail.com</a></li>
+          <li><a href="tel:+33612208608">+33 6 12 20 86 08</a></li>
+          <li><a href="https://www.behance.net/carlchecrallah3" target="_blank" rel="noopener noreferrer">Behance</a> · <a href="https://www.linkedin.com/in/carl-checrallah-9968a2204/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://discord.gg/rAs97dsBtX" target="_blank" rel="noopener noreferrer">Discord</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="ship-fine"><span>© <span data-year>2026</span> Carl Checrallah</span><span>carlchecrallah.com</span></p>
+  </footer>
+
+  <script src="assets/site/i18n.js?v=5"></script>
+  <script src="assets/site/site.js?v=3"></script>
+  <script type="module" src="assets/site/world.js?v=4"></script>
+</body>
+</html>
