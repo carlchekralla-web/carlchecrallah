@@ -8,7 +8,8 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var music = document.body.classList.contains('music');
   var fr = false;
-  try { fr = localStorage.getItem('lang') === 'fr'; } catch (e) {}
+  var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+  fr = /^fr\b/i.test(langs[0] || '');   // same rule as site.js: follow the device language
 
   var img = music ? 'assets/images/opener-cheux.jpg' : 'assets/images/opener-portrait.jpg';
   var name = music ? 'CHEUX' : 'Carl Checrallah';

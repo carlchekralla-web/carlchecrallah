@@ -39,18 +39,15 @@
       el.setAttribute('aria-label', (lang === 'fr' && fr[k] !== undefined) ? fr[k] : el.__enAria);
     });
     doc.lang = lang;
-    document.querySelectorAll('.lang button').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
-    });
-    try { localStorage.setItem('lang', lang); } catch (e) {}
     document.dispatchEvent(new CustomEvent('site:lang', { detail: lang }));
   }
-  var initial = 'en';
-  try { initial = localStorage.getItem('lang') || 'en'; } catch (e) {}
-  applyLang(initial === 'fr' ? 'fr' : 'en');
-  document.querySelectorAll('.lang button').forEach(function (b) {
-    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
-  });
+  // The language follows the visitor's device: French if it prefers French, English otherwise.
+  function deviceLang() {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    return /^fr\b/i.test(list[0] || '') ? 'fr' : 'en';
+  }
+  window.deviceLang = deviceLang;
+  applyLang(deviceLang());
   window.siteLang = function () { return doc.lang === 'fr' ? 'fr' : 'en'; };
 
   /* ── Stencil spray-in ─────────────────────────────────── */
