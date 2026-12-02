@@ -13,7 +13,7 @@
   var img = music ? 'assets/images/opener-cheux.jpg' : 'assets/images/opener-portrait.jpg';
   var name = music ? 'CHEUX' : 'Carl Checrallah';
   var tag = music ? (fr ? 'Artiste · Musicien' : 'Artist · Musician')
-                  : (fr ? 'Motion design · Direction artistique' : 'Motion design · Art direction');
+                  : (fr ? 'Direction artistique · Motion design' : 'Art direction · Motion design');
 
   var letters = name.split('').map(function (ch, i) {
     return '<span style="animation-delay:' + (0.55 + i * 0.045).toFixed(3) + 's">' + (ch === ' ' ? '&nbsp;' : ch) + '</span>';

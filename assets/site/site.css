@@ -375,3 +375,12 @@ html.op-lock, html.op-lock body { overflow: hidden; }
 #opener.op-reduce * { animation-duration: .001ms !important; animation-delay: 0s !important; }
 html.op-run .site-header .id img { opacity: 0; }
 #opener.op-fly .op-face i { inset: 0; transition: inset .95s var(--ease); }
+/* calmer opener everywhere except the music page: softer, smaller glitch */
+#opener:not(.op-music) .op-face .op-r, #opener:not(.op-music) .op-face .op-b { filter: saturate(.4) brightness(.8); animation-name: op-split-soft; }
+@keyframes op-split-soft {
+  0%, 30% { opacity: 0; transform: none; }
+  34% { opacity: .22; transform: translate(-3px, 0); clip-path: inset(30% 0 40% 0); }
+  42% { opacity: 0; transform: none; clip-path: none; }
+  100% { opacity: 0; }
+}
+#opener:not(.op-music) .op-aura { filter: blur(60px) saturate(.6); }
