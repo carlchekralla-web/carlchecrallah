@@ -42,7 +42,14 @@
     document.dispatchEvent(new CustomEvent('site:lang', { detail: lang }));
   }
   // The language follows the visitor's device: French if it prefers French, English otherwise.
+  // A link with ?lang=fr or ?lang=en overrides it for the rest of the visit.
   function deviceLang() {
+    var forced = (location.search.match(/[?&]lang=(fr|en)\b/i) || [])[1];
+    try {
+      if (forced) sessionStorage.setItem('lang-override', forced.toLowerCase());
+      else forced = sessionStorage.getItem('lang-override');
+    } catch (e) {}
+    if (forced) return forced.toLowerCase() === 'fr' ? 'fr' : 'en';
     var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
     return /^fr\b/i.test(list[0] || '') ? 'fr' : 'en';
   }

@@ -7,9 +7,11 @@
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var music = document.body.classList.contains('music');
-  var fr = false;
+  // same rule as site.js: ?lang= (or this visit's earlier ?lang=) wins, otherwise the device language
+  var forced = (location.search.match(/[?&]lang=(fr|en)\b/i) || [])[1];
+  try { if (!forced) forced = sessionStorage.getItem('lang-override'); } catch (e) {}
   var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
-  fr = /^fr\b/i.test(langs[0] || '');   // same rule as site.js: follow the device language
+  var fr = forced ? forced.toLowerCase() === 'fr' : /^fr\b/i.test(langs[0] || '');
 
   var img = music ? 'assets/images/opener-cheux.jpg' : 'assets/images/opener-portrait.jpg';
   var name = music ? 'CHEUX' : 'Carl Checrallah';
