@@ -190,7 +190,7 @@ function init() {
   const wantsHead = document.body.hasAttribute('data-head');
   const headU = {
     uTime: { value: 0 }, uDusk: { value: 0 }, uGlitch: { value: 0 }, uReveal: { value: 0 }, uFade: { value: 1 },
-    uMap: { value: null }, uUseUV: { value: 0 },
+    uMap: { value: null }, uUseUV: { value: 0 }, uBase: { value: new THREE.Color(0.06, 0.055, 0.05) },
   };
   const headMat = new THREE.ShaderMaterial({
     uniforms: headU, transparent: true,
@@ -214,6 +214,7 @@ function init() {
     fragmentShader: /* glsl */`
       uniform float uTime, uDusk, uGlitch, uReveal, uFade, uUseUV;
       uniform sampler2D uMap;
+      uniform vec3 uBase;
       varying vec3 vN; varying vec3 vView; varying vec3 vObj; varying vec2 vUv;
       ${NOISE3}
       ${FILM}
@@ -225,7 +226,9 @@ function init() {
         // topographic contours in the site's pigments (no photo)
         float off = .018 * uGlitch * (hash1(floor(vObj.y * 30. + uTime * 20.)) - .3);
         vec3 tex;
-        if (uUseUV > .5) {
+        if (uUseUV > 1.5) {
+          tex = uBase;   // untextured part of the scan (hair, beard, eyebrows)
+        } else if (uUseUV > .5) {
           tex = vec3(texture2D(uMap, vUv + vec2(off, 0.)).r, texture2D(uMap, vUv).g, texture2D(uMap, vUv - vec2(off, 0.)).b);
         } else {
           float h = snoise(vObj * 2.2 + vec3(off * 20., uTime * .05, 0.)) * .5 + snoise(vObj * 5.) * .2;
@@ -240,6 +243,16 @@ function init() {
         float edge = smoothstep(.06, 0., abs(d - uReveal)) * facing * step(.02, uReveal);
         vec3 col = mix(shell, tex * 1.08, texMask);
         col += edge * ramp(.1) * .35;
+        if (uUseUV > .5) {
+          // real scan: the skin/hair is always there, lit softly with a faint sheen;
+          // glitches tear horizontal bands into the iridescent shell, then it settles back
+          vec3 L = normalize(vec3(-.4, .8, .6));
+          float lam = .35 + .65 * max(dot(N, L), 0.);
+          float fr = pow(1. - max(dot(N, V), 0.), 2.);
+          col = tex * lam + shell * fr * .18;
+          float band = step(.55, hash1(floor(vObj.y * 16. + floor(uTime * 18.))));
+          col = mix(col, shell, clamp(band * uGlitch * 1.6, 0., 1.));
+        }
 
         // scanlines and colour-channel bleed during bursts
         col *= 1. - uGlitch * .06 * step(.5, fract(gl_FragCoord.y * .5));
@@ -277,17 +290,38 @@ function init() {
     head.add(skull, neck);
   }
 
+  // The face scan (assets/3d/head.glb) is exported from CarlHead_HeadOnly.blend already in the
+  // placeholder's units and facing: chin to crown -1.08..1.08, neck to -1.83, looking down +Z.
+  const eyes = [];
+  const eyeMats = [];
   function loadScan() {
-    // Your own face scan wins when it exists: assets/3d/head.glb
     new GLTFLoader().load(HEAD_URL, (gltf) => {
       const root = gltf.scene;
-      let map = null;
-      root.traverse((o) => { if (o.isMesh) { if (!map && o.material && o.material.map) map = o.material.map; o.material = headMat; } });
-      const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-      const s = 2.4 / Math.max(size.x, size.y, size.z);
-      root.scale.setScalar(s); root.position.sub(c.multiplyScalar(s));
+      root.traverse((o) => {
+        if (!o.isMesh) return;
+        const src = o.material || {};
+        if (/eye/i.test(o.name)) {
+          // eyeballs keep their own texture and pivot on their own centre so they can look around
+          const m = new THREE.MeshBasicMaterial({ map: src.map || null, color: src.map ? 0xb4b4b4 : 0xa0a0a0, transparent: true });
+          o.material = m; eyeMats.push(m);
+          o.geometry.computeBoundingBox();
+          const c = o.geometry.boundingBox.getCenter(new THREE.Vector3());
+          o.geometry.translate(-c.x, -c.y, -c.z);
+          o.position.add(c);
+          eyes.push(o);
+          return;
+        }
+        // every other part shares the glitch uniforms but brings its own texture (or a dark base)
+        o.material = new THREE.ShaderMaterial({
+          vertexShader: headMat.vertexShader, fragmentShader: headMat.fragmentShader, transparent: true,
+          side: src.map ? THREE.FrontSide : THREE.DoubleSide,   // hair, beard and brows are one-sided strands
+          uniforms: Object.assign({}, headU, {
+            uMap: { value: src.map || null },
+            uUseUV: { value: src.map ? 1 : 2 },
+          }),
+        });
+      });
       head.add(root);
-      if (map) { headU.uMap.value = map; headU.uUseUV.value = 1; }
     }, undefined, proceduralHead);
   }
   if (wantsHead) {
@@ -307,7 +341,12 @@ function init() {
   window.addEventListener('resize', resize); resize();
 
   const mouse = new THREE.Vector2(), mouseT = new THREE.Vector2();
-  window.addEventListener('pointermove', (e) => mouseT.set(e.clientX / window.innerWidth - 0.5, 0.5 - e.clientY / window.innerHeight), { passive: true });
+  const aim = (x, y) => mouseT.set(x / window.innerWidth - 0.5, 0.5 - y / window.innerHeight);
+  window.addEventListener('pointermove', (e) => aim(e.clientX, e.clientY), { passive: true });
+  // on phones the head and eyes follow the finger as you touch and swipe
+  const onTouch = (e) => { const p = e.touches && e.touches[0]; if (p) aim(p.clientX, p.clientY); };
+  window.addEventListener('touchstart', onTouch, { passive: true });
+  window.addEventListener('touchmove', onTouch, { passive: true });
 
   let dusk = 0, last = 0;
   const clock = new THREE.Clock();
@@ -349,6 +388,10 @@ function init() {
       head.position.set(wide ? 1.75 : 0, (wide ? -0.15 : 1.3) + out * 1.6, 0);
       head.scale.setScalar((wide ? 1 : 0.56) * (1 - out * 0.3));
       head.rotation.set(-mouse.y * 0.25, -0.35 + mouse.x * 0.7 + Math.sin(t * 0.3) * 0.12, 0);
+      // the eyes go further than the head, so the gaze lands on the cursor or finger
+      const clamp = (v, a) => Math.max(-a, Math.min(a, v));
+      for (const e of eyes) e.rotation.set(clamp(-mouse.y * 0.9, 0.35), clamp(0.35 + mouse.x * 1.1, 0.5), 0);
+      for (const m of eyeMats) m.opacity = headU.uFade.value;
     }
 
     renderer.clear();
